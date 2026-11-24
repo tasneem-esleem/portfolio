@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+/* Dark mode follows the `.dark` class that next-themes puts on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* Light = undyed linen with aubergine ink. Dark = black thobe wool.   */
+/* Both share the same two threads: Tatreez red and amber.             */
+/* ------------------------------------------------------------------ */
+:root {
+  --bg: #f1ece2;
+  --bg-raised: #f8f4ec;
+  --bg-sunken: #e7e0d2;
+  --ink: #24192a;
+  --ink-muted: #5c5061;
+  --ink-faint: #8d8190;
+  --line: #d6ccbc;
+  --thread-red: #a3202b;
+  --thread-red-strong: #8a1822;
+  --thread-amber: #c47d16;
+  --amber-text: #8a4f08;
+  --aida: rgb(36 25 42 / 0.075);
+  --spot: rgb(163 32 43 / 0.09);
+  --shadow: 0 1px 0 rgb(36 25 42 / 0.04), 0 18px 40px -24px rgb(60 30 40 / 0.35);
+  --nav-h: 72px;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #17121a;
+  --bg-raised: #211a25;
+  --bg-sunken: #110d13;
+  --ink: #efe8dd;
+  --ink-muted: #b4a9b6;
+  --ink-faint: #7d7182;
+  --line: #352b3a;
+  --thread-red: #e04b54;
+  --thread-red-strong: #f0646c;
+  --thread-amber: #e6a23e;
+  --amber-text: #eeb45c;
+  --aida: rgb(239 232 221 / 0.055);
+  --spot: rgb(224 75 84 / 0.13);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.03), 0 24px 50px -28px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-raised: var(--bg-raised);
+  --color-sunken: var(--bg-sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-red: var(--thread-red);
+  --color-red-strong: var(--thread-red-strong);
+  --color-amber: var(--thread-amber);
+  --color-amber-text: var(--amber-text);
+
+  --font-display: var(--font-kufi), var(--font-plex-ar), system-ui, sans-serif;
+  --font-sans: var(--font-plex), var(--font-plex-ar), system-ui, sans-serif;
+  --font-arabic: var(--font-plex-ar), var(--font-plex), system-ui, sans-serif;
+
+  --ease-thread: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg);
+    /* Aida cloth: the even grid of holes that cross-stitch is worked on. */
+    background-image: radial-gradient(var(--aida) 1px, transparent 1.4px);
+    background-size: 14px 14px;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Arabic: Plex Sans Arabic for text, never letter-spaced (it breaks joining). */
+  html[lang="ar"] body {
+    font-family: var(--font-arabic);
+    line-height: 1.85;
+  }
+  :lang(ar) {
+    letter-spacing: 0 !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  html[lang="ar"] :is(h1, h2, h3) {
+    line-height: 1.3;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--thread-red);
+    color: var(--bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--thread-amber);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* sections land below the sticky nav when jumped to natively */
+  section[id] {
+    scroll-margin-top: var(--nav-h);
+  }
+  section[id]:focus {
+    outline: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Layout helpers                                                      */
+/* ------------------------------------------------------------------ */
+@utility container-x {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+/* A stitched dashed rule, like a running stitch along a seam. */
+@utility seam {
+  background-image: linear-gradient(
+    to right,
+    var(--line) 0 7px,
+    transparent 7px 12px
+  );
+  background-size: 12px 1px;
+  background-repeat: repeat-x;
+  height: 1px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lenis smooth scroll                                                 */
+/* ------------------------------------------------------------------ */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Custom cursor (desktop only — the class is added by CustomCursor)   */
+/* ------------------------------------------------------------------ */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Theme switch: a circular reveal from the toggle (View Transitions)  */
+/* ------------------------------------------------------------------ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 0.75s var(--ease-thread) both;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 0%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0%));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion: keep simple fades, drop everything else             */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
