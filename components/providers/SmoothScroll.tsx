@@ -1,6 +1,7 @@
 "use client";
 
 import Lenis from "lenis";
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -21,7 +22,7 @@ interface ScrollApi {
 const ScrollContext = createContext<ScrollApi>({ scrollTo: () => {}, lock: () => {} });
 
 /** Height of the sticky nav, kept in sync with `--nav-h` in globals.css. */
-const NAV_OFFSET = 72;
+const NAV_OFFSET = 0;
 
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,13 +33,20 @@ const prefersReducedMotion = () =>
  */
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
+  const pathname = usePathname();
+
+  // a new page starts at the top
+  useEffect(() => {
+    lenisRef.current?.scrollTo(0, { immediate: true, force: true });
+  }, [pathname]);
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
 
+    // lerp-based: follows the wheel closely (light), just without the jumps
     const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => 1 - Math.pow(1 - t, 4),
+      lerp: 0.14,
+      wheelMultiplier: 1,
       smoothWheel: true,
     });
     lenisRef.current = lenis;

@@ -6,100 +6,227 @@
 
 export type Locale = "en" | "ar";
 
-export type SectionId = "about" | "projects" | "skills" | "contact";
+/** Keys of the real brand logos in components/ui/ToolIcon.tsx */
+export type ToolKey =
+  | "react"
+  | "next"
+  | "typescript"
+  | "javascript"
+  | "tailwind"
+  | "html"
+  | "css"
+  | "framer"
+  | "gsap"
+  | "mongodb"
+  | "git"
+  | "github"
+  | "figma"
+  | "vercel"
+  | "node"
+  | "axios"
+  | "render"
+  | "nestjs"
+  | "prisma"
+  | "postgresql"
+  | "swiper";
+
+export type ProjectCategory = "web" | "team" | "creative";
 
 export interface Project {
-  /** Stable id, also used for React keys. */
+  /** Stable id, used in the URL: /work/<id> */
   id: string;
   title: string;
-  /** Short context line, e.g. "Graduation project". */
+  /** What kind of work it is, e.g. "Graduation project". */
   kind: string;
+  category: ProjectCategory;
   description: string;
-  /** Optional bullet highlights, shown on the featured card. */
+  role: string;
+  contribution: string;
+  outcome: string;
   highlights?: string[];
+  /** Short chips on the project panel. */
+  tags: string[];
   tech: string[];
+  /** Shown in the fake browser bar on the panel. */
+  domain: string;
   /** Live URL. Use "#" when there is no public link yet. */
   href: string;
-  /** Optional source-code URL. */
   repo?: string;
-  /** Path inside /public. */
   image: string;
   imageAlt: string;
-  featured?: boolean;
-  /** Creative / multimedia work gets its own card treatment. */
-  creative?: boolean;
-}
-
-export interface SkillGroup {
-  id: "frontend" | "backend" | "design" | "ai";
-  title: string;
-  blurb: string;
-  items: string[];
+  /** Which device frame shows the screenshot on the home page. */
+  device: "laptop" | "tablet";
+  /** Screenshot height / width; tall full-page shots scroll inside the device. */
+  ratio: number;
 }
 
 export interface SiteContent {
-  meta: {
-    title: string;
-    description: string;
-  };
+  meta: { title: string; description: string };
   nav: {
-    links: { id: SectionId; label: string }[];
+    links: { href: string; label: string }[];
+    hire: string;
     menu: string;
     close: string;
     skip: string;
     home: string;
     primary: string;
   };
-  toggles: {
-    language: string; // label of the *other* language, shown on the button
-    languageAria: string;
-    themeToDark: string;
-    themeToLight: string;
-  };
+  toggles: { language: string; languageAria: string; toDark: string; toLight: string };
+  /** The welcome screen: role label and the short bio that types itself. */
+  intro: { role: string; bio: string; stack: string; skip: string };
   hero: {
-    firstName: string;
-    lastName: string;
-    role: string;
+    eyebrow: string;
+    hi: string;
+    name: string;
+    line1: string;
+    line2: string;
     intro: string;
-    location: string;
     primaryCta: string;
-    secondaryCta: string;
-    motifLabel: string;
+    cvCta: string;
+    /** Path to your CV inside /public (e.g. "/cv.pdf"). Empty hides the button. */
+    cvHref: string;
+    toolsLabel: string;
+    tools: ToolKey[];
+    badgeValue: string;
+    badgeLabel: string;
+    thatsMe: string;
+    codeFile: string;
+    codeName: string;
+    codeSkills: string[];
+    codeMission: string;
+    portrait: string;
+    /** The same photo cut out from its background (transparent PNG), used in the hero. */
+    cutout: string;
+    portraitAlt: string;
   };
   about: {
-    title: string;
-    paragraphs: string[];
-    facts: { label: string; value: string }[];
+    eyebrow: string;
+    titleA: string;
+    titleAccent: string;
+    titleB: string;
+    /** The statement that lights up word by word. */
+    body: string;
+    portraitName: string;
+    portraitRole: string;
+    signature: string;
+    /** The "developer pass" badge. */
+    pass: {
+      title: string;
+      id: string;
+      basedLabel: string;
+      basedPlace: string;
+      stackLabel: string;
+      stack: string;
+      statusLabel: string;
+      status: string;
+      hint: string;
+    };
+    /** Counted-up numbers (keep them true). */
+    stats: { value: number; label: string }[];
+    values: { icon: "pixel" | "user" | "clock" | "chat"; title: string; body: string }[];
+    journeyTitle: string;
+    journey: { title: string; body: string }[];
+    cta: string;
   };
-  projects: {
+  services: {
+    eyebrow: string;
     title: string;
     intro: string;
-    featuredLabel: string;
-    creativeLabel: string;
-    visit: string;
-    code: string;
-    noLink: string;
-    items: Project[];
+    deliverablesLabel: string;
+    items: {
+      icon: "code" | "pen" | "chart" | "refresh";
+      title: string;
+      /** Short, memorable line under the title. */
+      tagline: string;
+      body: string;
+      deliverables: string[];
+    }[];
+    ctaNote: string;
+    cta: string;
+    /** Words used inside the animated demo scenes. */
+    demo: {
+      design: string;
+      code: string;
+      before: string;
+      after: string;
+      landingTitle: string;
+      landingCta: string;
+      landingToast: string;
+      oldSite: string;
+      newSite: string;
+      /** Hints on the interactive screens. */
+      compareHint: string;
+      tryHint: string;
+      compiled: string;
+    };
   };
   skills: {
-    title: string;
-    intro: string;
-    groups: SkillGroup[];
-  };
-  contact: {
+    eyebrow: string;
     title: string;
     body: string;
+    cta: string;
+    prev: string;
+    next: string;
+    /** Filter chips above the slider. */
+    filters: { all: string; frontend: string; design: string; tools: string };
+    flipHint: string;
+    flipHintTouch: string;
+    usedFor: string;
+    /**
+     * `level` is a 0–100 self-rating shown as a bar (edit to taste);
+     * `use` is where the tool was really used (shown on the back of the card).
+     */
+    items: { icon: ToolKey; name: string; area: string; level: number; category: "frontend" | "design" | "tools"; use: string }[];
+  };
+  projects: Project[];
+  work: {
+    eyebrow: string;
+    titleA: string;
+    titleB: string;
+    allProjects: string;
+    allProjectsHref: string;
+    viewCase: string;
+    open: string;
+    /** Hint on long screenshots that the page scrolls on hover / tap. */
+    scrollHint: string;
+    scrollHintTouch: string;
+    back: string;
+    labels: {
+      role: string;
+      type: string;
+      tools: string;
+      contribution: string;
+      outcome: string;
+      highlights: string;
+      live: string;
+      code: string;
+      noLink: string;
+      next: string;
+    };
+    cursorView: string;
+  };
+  marquee: string;
+  contact: {
+    eyebrow: string;
+    title: string;
+    /** The big headline, split over two lines (the photo sits at the start of the second). */
+    lineA: string;
+    lineB: string;
+    body: string;
+    cta: string;
+    replies: string;
+    nowLabel: string;
+    now: { title: string; body: string }[];
+    prev: string;
+    next: string;
+    follow: string;
     email: string;
     copy: string;
     copied: string;
     copyFailed: string;
     sendEmail: string;
-    socials: { label: string; href: string; handle: string }[];
+    localTime: string;
+    socials: { label: string; short: string; href: string }[];
   };
-  footer: {
-    line: string;
-    credit: string;
-    backToTop: string;
-  };
-  preloader: string;
+  footer: { rights: string; made: string; backToTop: string; thanks: string };
 }

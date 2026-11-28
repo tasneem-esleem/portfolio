@@ -2,26 +2,24 @@
 
 import dynamic from "next/dynamic";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import LanguageCurtain from "@/components/ui/LanguageCurtain";
-import Preloader from "@/components/ui/Preloader";
+import Intro from "./Intro";
 
-// The custom cursor is desktop-only polish, so it loads after the page is interactive.
-const CustomCursor = dynamic(() => import("@/components/ui/CustomCursor"), { ssr: false });
+// The custom scrollbar is client-only chrome.
+const ScrollBar = dynamic(() => import("@/components/ui/ScrollBar"), { ssr: false });
 
-/** Overlays that sit above the page: skip link, preloader, language curtain, cursor. */
+/** Overlays above the page: skip link, the welcome intro and the custom scrollbar. */
 export default function SiteChrome() {
   const { t } = useLanguage();
   return (
     <>
       <a
         href="#main"
-        className="fixed start-4 top-3 z-[95] -translate-y-24 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-bg transition-transform focus:translate-y-0"
+        className="fixed start-4 top-3 z-[95] -translate-y-24 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-midnight transition-transform focus:translate-y-0"
       >
         {t.nav.skip}
       </a>
-      <Preloader />
-      <LanguageCurtain />
-      <CustomCursor />
+      <Intro />
+      <ScrollBar />
     </>
   );
 }

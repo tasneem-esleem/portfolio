@@ -1,5 +1,6 @@
 "use client";
 
+import { flushSync } from "react-dom";
 import {
   createContext,
   useCallback,
@@ -16,10 +17,22 @@ interface LanguageContextValue {
   locale: Locale;
   dir: "ltr" | "rtl";
   t: SiteContent;
-  /** Switches language behind a short Tatreez "curtain" fade. */
+  /** Switches language with a short crossfade (instant with reduced motion). */
   switchLocale: (next?: Locale) => void;
-  /** True while the curtain is covering the page. */
-  switching: boolean;
+}
+
+type DocWithVT = Document & {
+  startViewTransition?: (cb: () => void) => { finished: Promise<void>; skipTransition?: () => void };
+};
+
+/** Sets data-switching on <html> briefly: a thin gold line sweeps the top (see globals.css). */
+export function flagSwitch() {
+  const root = document.documentElement;
+  delete root.dataset.switching;
+  void root.offsetWidth; // restart the line if switching again quickly
+  root.dataset.switching = "";
+  window.clearTimeout(Number(root.dataset.switchTimer || 0));
+  root.dataset.switchTimer = String(window.setTimeout(() => delete root.dataset.switching, 800));
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -40,15 +53,11 @@ function applyLocale(locale: Locale) {
   }
 }
 
-/** How long the curtain takes to cover the page, in ms (matches LanguageCurtain). */
-export const CURTAIN_IN_MS = 260;
-
 export function LanguageProvider({ children }: { children: ReactNode }) {
   // SSR always renders English; the stored choice is restored right after hydration
   // (the inline script in layout.tsx has already set lang/dir, and the preloader covers the swap).
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
-  const [switching, setSwitching] = useState(false);
-  const timers = useRef<number[]>([]);
+  const busy = useRef(false);
 
   useEffect(() => {
     let stored: string | null = null;
@@ -62,40 +71,43 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       setLocale(stored);
       applyLocale(stored);
     }
-    const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
   }, []);
 
   const switchLocale = useCallback(
     (next?: Locale) => {
       const target = next ?? (locale === "en" ? "ar" : "en");
-      if (target === locale || switching) return;
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduce) {
-        setLocale(target);
+      if (target === locale || busy.current) return;
+      const doc = document as DocWithVT;
+      const swap = () => {
         applyLocale(target);
+        flushSync(() => setLocale(target));
+        flagSwitch();
+      };
+      if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        swap();
         return;
       }
-      setSwitching(true);
-      timers.current.push(
-        window.setTimeout(() => {
-          setLocale(target);
-          applyLocale(target);
-          // let the new layout paint under the curtain before lifting it
-          timers.current.push(window.setTimeout(() => setSwitching(false), 120));
-        }, CURTAIN_IN_MS),
-      );
+      // the new page eases in from its reading direction, the old one eases out the other way
+      const root = document.documentElement;
+      root.style.setProperty("--vt-shift", target === "ar" ? "-16px" : "16px");
+      root.dataset.vt = "lang";
+      busy.current = true;
+      doc.startViewTransition(swap).finished.finally(() => {
+        delete root.dataset.vt;
+        busy.current = false;
+      });
     },
-    [locale, switching],
+    [locale],
   );
 
   const value = useMemo<LanguageContextValue>(
-    () => ({ locale, dir: dirOf(locale), t: content[locale], switchLocale, switching }),
-    [locale, switchLocale, switching],
+    () => ({ locale, dir: dirOf(locale), t: content[locale], switchLocale }),
+    [locale, switchLocale],
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
+
 
 export function useLanguage() {
   const ctx = useContext(LanguageContext);

@@ -1,11 +1,16 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
-/** Shows the *other* language's name and switches to it. */
+const OPTIONS = [
+  { id: "en", label: "EN" },
+  { id: "ar", label: "ع" },
+] as const;
+
+/** EN | ع switch: both languages visible, a gold thumb slides to the active one. */
 export default function LanguageToggle({ className = "" }: { className?: string }) {
   const { t, locale, switchLocale } = useLanguage();
-  const other = locale === "en" ? "ar" : "en";
 
   return (
     <button
@@ -13,12 +18,28 @@ export default function LanguageToggle({ className = "" }: { className?: string 
       onClick={() => switchLocale()}
       aria-label={t.toggles.languageAria}
       title={t.toggles.languageAria}
-      lang={other}
-      className={`relative inline-flex h-10 min-w-10 items-center justify-center rounded-full border border-line px-3.5 text-[0.95rem] font-medium text-ink transition-colors hover:border-red hover:text-red ${
-        other === "ar" ? "font-arabic" : "font-sans"
-      } ${className}`}
+      dir="ltr"
+      className={`group relative inline-flex h-10 items-center rounded-full border border-vanilla/15 bg-midnight/40 p-1 text-[0.78rem] font-bold text-vanilla backdrop-blur transition-colors hover:border-gold/60 ${className}`}
     >
-      {t.toggles.language}
+      {OPTIONS.map((o) => {
+        const on = locale === o.id;
+        return (
+          <span
+            key={o.id}
+            lang={o.id}
+            className={`relative grid h-8 w-9 place-items-center rounded-full transition-colors duration-300 ${on ? "text-midnight" : "text-vanilla/60 group-hover:text-vanilla"} ${o.id === "ar" ? "text-[0.95rem] leading-none" : "tracking-wide"}`}
+          >
+            {on && (
+              <motion.span
+                layoutId="lang-thumb"
+                className="absolute inset-0 rounded-full bg-gold"
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              />
+            )}
+            <span className="relative">{o.label}</span>
+          </span>
+        );
+      })}
     </button>
   );
 }

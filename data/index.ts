@@ -6,7 +6,7 @@ export const content: Record<Locale, SiteContent> = { en, ar };
 
 export const LOCALES: Locale[] = ["en", "ar"];
 export const DEFAULT_LOCALE: Locale = "en";
-export const LOCALE_STORAGE_KEY = "te-locale";
+export const LOCALE_STORAGE_KEY = "te-lang";
 
 export const dirOf = (locale: Locale) => (locale === "ar" ? "rtl" : "ltr");
 

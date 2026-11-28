@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic, Reem_Kufi } from "next/font/google";
+import { Caveat, JetBrains_Mono, Plus_Jakarta_Sans, Readex_Pro } from "next/font/google";
+import Footer from "@/components/layout/Footer";
+import Navbar from "@/components/layout/Navbar";
+import SiteChrome from "@/components/layout/SiteChrome";
 import Providers from "@/components/providers/Providers";
 import en from "@/data/en";
 import { LOCALE_STORAGE_KEY } from "@/data";
@@ -7,30 +10,13 @@ import "./globals.css";
 
 /* ------------------------------------------------------------------ */
 /* Fonts                                                               */
-/* Reem Kufi: geometric Kufic display face (Arabic + Latin) that sits  */
-/* naturally on the same square grid as the Tatreez stitches.          */
-/* IBM Plex Sans + IBM Plex Sans Arabic: matched text faces.           */
+/* Plus Jakarta Sans: headings + text (Latin). Readex Pro: Arabic.     */
+/* JetBrains Mono: code cards and labels. Caveat: the handwritten note.*/
 /* ------------------------------------------------------------------ */
-const kufi = Reem_Kufi({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-kufi",
-  display: "swap",
-});
-
-const plex = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex",
-  display: "swap",
-});
-
-const plexArabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-ar",
-  display: "swap",
-});
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+const readex = Readex_Pro({ subsets: ["arabic", "latin"], variable: "--font-readex", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: "swap" });
 
 /* ------------------------------------------------------------------ */
 /* SEO                                                                 */
@@ -77,8 +63,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#17121a" },
-    { media: "(prefers-color-scheme: light)", color: "#f1ece2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1a31" },
+    { media: "(prefers-color-scheme: light)", color: "#0a1a31" },
   ],
 };
 
@@ -93,18 +79,25 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       dir="ltr"
-      className={`${kufi.variable} ${plex.variable} ${plexArabic.variable}`}
+      className={`${jakarta.variable} ${readex.variable} ${jetbrains.variable} ${caveat.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: localeScript }} />
         {/* Without JavaScript, skip the preloader so content is never hidden. */}
         <noscript>
-          <style>{`[data-preloader]{display:none!important}`}</style>
+          <style>{`[data-intro]{display:none!important}`}</style>
         </noscript>
       </head>
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <SiteChrome />
+          <Navbar />
+          <main id="main" tabIndex={-1} className="outline-none">
+            {children}
+          </main>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

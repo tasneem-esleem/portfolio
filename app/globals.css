@@ -1,69 +1,80 @@
 @import "tailwindcss";
 
-/* Dark mode follows the `.dark` class that next-themes puts on <html>. */
-@custom-variant dark (&:where(.dark, .dark *));
-
 /* ------------------------------------------------------------------ */
-/* Design tokens                                                       */
-/* Light = undyed linen with aubergine ink. Dark = black thobe wool.   */
-/* Both share the same two threads: Tatreez red and amber.             */
+/* Design tokens: navy + vanilla + yellow (from the logo and the       */
+/* skills cards the client sent)                                       */
+/*  midnight  #0A1A31  hero, marquee, contact (the logo's navy)        */
+/*  navy      #14213D  projects, text on light sections                */
+/*  navy-soft #1E2E52  cards and shapes on dark                        */
+/*  codebg    #0D1830  code editor surfaces                            */
+/*  gold      #F5C542  the accent: buttons, highlights, the logo square*/
+/*  gold-soft #FDF1CF  light yellow: tiles, tracks, soft highlights    */
+/*  ochre     #8C6A00  yellow for text on vanilla (readable contrast)  */
+/*  vanilla   #F6EFDF  light sections, text on dark                    */
+/*  sand      #EFE5CB  services background (deeper vanilla)           */
+/*  paper     #FFFCF5  cards on light                                  */
 /* ------------------------------------------------------------------ */
 :root {
-  --bg: #f1ece2;
-  --bg-raised: #f8f4ec;
-  --bg-sunken: #e7e0d2;
-  --ink: #24192a;
-  --ink-muted: #5c5061;
-  --ink-faint: #8d8190;
-  --line: #d6ccbc;
-  --thread-red: #a3202b;
-  --thread-red-strong: #8a1822;
-  --thread-amber: #c47d16;
-  --amber-text: #8a4f08;
-  --aida: rgb(36 25 42 / 0.075);
-  --spot: rgb(163 32 43 / 0.09);
-  --shadow: 0 1px 0 rgb(36 25 42 / 0.04), 0 18px 40px -24px rgb(60 30 40 / 0.35);
-  --nav-h: 72px;
+  --midnight: #0a1a31;
+  --navy: #14213d;
+  --navy-soft: #1e2e52;
+  --codebg: #0d1830;
+  --gold: #f5c542;
+  --gold-soft: #fdf1cf;
+  --ochre: #8c6a00;
+  --vanilla: #f6efdf;
+  --sand: #efe5cb;
+  --paper: #fffcf5;
+  --sage: #4e5a72;
+  --mint: #3ddc84;
+
+  /* aliases used by shared components (case-study page, buttons) */
+  --bg: var(--vanilla);
+  --surface: var(--paper);
+  --ink: var(--navy);
+  --muted: var(--sage);
+  --line: rgb(20 33 61 / 0.12);
+  --teal: var(--navy);
+  --teal-deep: var(--midnight);
+  --on-teal: var(--vanilla);
+  --coral: var(--gold);
+  --on-coral: var(--midnight);
+  --shadow: 0 1px 2px rgb(10 26 49 / 0.05), 0 30px 60px -30px rgb(10 26 49 / 0.35);
+  --nav-h: 84px;
   color-scheme: light;
 }
 
-.dark {
-  --bg: #17121a;
-  --bg-raised: #211a25;
-  --bg-sunken: #110d13;
-  --ink: #efe8dd;
-  --ink-muted: #b4a9b6;
-  --ink-faint: #7d7182;
-  --line: #352b3a;
-  --thread-red: #e04b54;
-  --thread-red-strong: #f0646c;
-  --thread-amber: #e6a23e;
-  --amber-text: #eeb45c;
-  --aida: rgb(239 232 221 / 0.055);
-  --spot: rgb(224 75 84 / 0.13);
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.03), 0 24px 50px -28px rgb(0 0 0 / 0.8);
-  color-scheme: dark;
-}
-
 @theme inline {
+  --color-midnight: var(--midnight);
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
+  --color-codebg: var(--codebg);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-ochre: var(--ochre);
+  --color-vanilla: var(--vanilla);
+  --color-sand: var(--sand);
+  --color-paper: var(--paper);
+  --color-sage: var(--sage);
+  --color-mint: var(--mint);
+
   --color-bg: var(--bg);
-  --color-raised: var(--bg-raised);
-  --color-sunken: var(--bg-sunken);
+  --color-surface: var(--surface);
   --color-ink: var(--ink);
-  --color-muted: var(--ink-muted);
-  --color-faint: var(--ink-faint);
+  --color-muted: var(--muted);
   --color-line: var(--line);
-  --color-red: var(--thread-red);
-  --color-red-strong: var(--thread-red-strong);
-  --color-amber: var(--thread-amber);
-  --color-amber-text: var(--amber-text);
+  --color-teal: var(--teal);
+  --color-teal-deep: var(--teal-deep);
+  --color-on-teal: var(--on-teal);
+  --color-coral: var(--coral);
+  --color-on-coral: var(--on-coral);
 
-  --font-display: var(--font-kufi), var(--font-plex-ar), system-ui, sans-serif;
-  --font-sans: var(--font-plex), var(--font-plex-ar), system-ui, sans-serif;
-  --font-arabic: var(--font-plex-ar), var(--font-plex), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-readex), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-hand: var(--font-caveat), cursive;
 
-  --ease-thread: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 /* ------------------------------------------------------------------ */
@@ -72,27 +83,25 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    text-rendering: optimizeLegibility;
+    background: var(--midnight);
   }
 
   body {
     min-height: 100dvh;
-    background-color: var(--bg);
-    /* Aida cloth: the even grid of holes that cross-stitch is worked on. */
-    background-image: radial-gradient(var(--aida) 1px, transparent 1.4px);
-    background-size: 14px 14px;
-    color: var(--ink);
+    background-color: var(--vanilla);
+    color: var(--navy);
     font-family: var(--font-sans);
-    font-size: 1.0625rem;
-    line-height: 1.65;
+    font-size: 1rem;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
   }
 
-  /* Arabic: Plex Sans Arabic for text, never letter-spaced (it breaks joining). */
+  /* Arabic: Readex Pro first, roomier lines, never letter-spaced. */
   html[lang="ar"] body {
-    font-family: var(--font-arabic);
-    line-height: 1.85;
+    font-family: var(--font-readex), var(--font-jakarta), system-ui, sans-serif;
+    line-height: 1.8;
   }
   :lang(ar) {
     letter-spacing: 0 !important;
@@ -101,59 +110,87 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    font-weight: 600;
-    line-height: 1.08;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
     text-wrap: balance;
   }
   html[lang="ar"] :is(h1, h2, h3) {
+    font-weight: 700;
     line-height: 1.3;
   }
-
   p {
     text-wrap: pretty;
   }
 
   ::selection {
-    background: var(--thread-red);
-    color: var(--bg);
+    background: var(--gold);
+    color: var(--midnight);
   }
 
   :focus-visible {
-    outline: 2px solid var(--thread-amber);
+    outline: 2px solid var(--gold);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 8px;
   }
 
-  /* sections land below the sticky nav when jumped to natively */
   section[id] {
-    scroll-margin-top: var(--nav-h);
+    scroll-margin-top: 0;
   }
-  section[id]:focus {
+  section[id]:focus,
+  footer[id]:focus {
     outline: none;
+  }
+
+  img {
+    user-select: none;
+    -webkit-user-drag: none;
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* Layout helpers                                                      */
+/* Layout + type helpers                                               */
 /* ------------------------------------------------------------------ */
 @utility container-x {
   width: 100%;
-  max-width: 72rem;
+  max-width: 80rem;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 3rem);
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
 }
 
-/* A stitched dashed rule, like a running stitch along a seam. */
-@utility seam {
-  background-image: linear-gradient(
-    to right,
-    var(--line) 0 7px,
-    transparent 7px 12px
-  );
-  background-size: 12px 1px;
-  background-repeat: repeat-x;
-  height: 1px;
+@utility section-y {
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+}
+
+/* The small tracked labels above titles in the mockup ("ABOUT ME"). */
+@utility eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  html[lang="ar"] & {
+    letter-spacing: 0;
+    font-size: 0.9rem;
+  }
+}
+
+/* Section titles. */
+@utility title {
+  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+/* Arabic titles need room for dots and hamzas above the letters. */
+html[lang="ar"] .title {
+  line-height: 1.4;
+}
+
+/* Outlined letters for the marquee. */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--gold);
 }
 
 /* ------------------------------------------------------------------ */
@@ -173,36 +210,104 @@ html.lenis body {
   pointer-events: none;
 }
 
-/* ------------------------------------------------------------------ */
-/* Custom cursor (desktop only — the class is added by CustomCursor)   */
-/* ------------------------------------------------------------------ */
-html.has-custom-cursor,
-html.has-custom-cursor * {
-  cursor: none !important;
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* ------------------------------------------------------------------ */
-/* Theme switch: a circular reveal from the toggle (View Transitions)  */
+/* Scrollbar: the native one is hidden and replaced by <ScrollBar/>.   */
+/* (Scrolling itself, keyboard and touch stay fully native.)           */
+/* ------------------------------------------------------------------ */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Language + theme switches (View Transitions).                       */
 /* ------------------------------------------------------------------ */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-new(root) {
-  animation: theme-reveal 0.75s var(--ease-thread) both;
+/* language: a short crossfade; the new page eases in from its reading direction */
+html[data-vt="lang"]::view-transition-old(root) {
+  animation: vt-lang-out 0.3s cubic-bezier(0.4, 0, 1, 1) both;
 }
-@keyframes theme-reveal {
-  from {
-    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 0%));
-  }
-  to {
-    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0%));
-  }
+html[data-vt="lang"]::view-transition-new(root) {
+  animation: vt-lang-in 0.5s cubic-bezier(0, 0, 0.2, 1) 0.06s both;
+}
+@keyframes vt-lang-out {
+  to { opacity: 0; transform: translateX(calc(var(--vt-shift, 16px) * -1)); filter: blur(3px); }
+}
+@keyframes vt-lang-in {
+  from { opacity: 0; transform: translateX(var(--vt-shift, 16px)); filter: blur(3px); }
+}
+
+/* while switching: a thin gold line sweeps across the top, so the change is felt */
+html[data-switching] body::after {
+  content: "";
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 400;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent);
+  box-shadow: 0 0 12px rgb(245 197 66 / 0.6);
+  pointer-events: none;
+  animation: switch-line 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes switch-line {
+  from { transform: translateX(-100%); opacity: 1; }
+  80% { opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+html[dir="rtl"][data-switching] body::after {
+  animation-name: switch-line-rtl;
+}
+@keyframes switch-line-rtl {
+  from { transform: translateX(100%); opacity: 1; }
+  80% { opacity: 1; }
+  to { transform: translateX(-100%); opacity: 0; }
+}
+
+/* theme: a soft crossfade between light and dark */
+html[data-vt="theme"]::view-transition-old(root) {
+  animation: vt-fade-out 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+html[data-vt="theme"]::view-transition-new(root) {
+  animation: vt-fade-in 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+}
+
+
+/* Blinking caret for typed text. */
+@keyframes caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.caret {
+  animation: caret 1s steps(1) infinite;
 }
 
 /* ------------------------------------------------------------------ */
-/* Reduced motion: keep simple fades, drop everything else             */
+/* Reduced motion: keep fades, drop everything else                    */
 /* ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -212,7 +317,62 @@ html.has-custom-cursor * {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
-  ::view-transition-new(root) {
+  html[data-vt]::view-transition-old(root),
+  html[data-vt]::view-transition-new(root) {
     animation: none;
   }
+  html[data-switching] body::after {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Dark mode                                                           */
+/* The light sections (.surface-light) swap their tokens for a deep    */
+/* navy palette. Dark panels inside them (bg-navy / midnight / codebg, */
+/* e.g. the services screen, browser bars, the dev pass) keep the      */
+/* original tokens, so they look exactly as in light mode.             */
+/* ------------------------------------------------------------------ */
+.dark body {
+  background-color: #0e1c35;
+  color: #f3ead6;
+}
+.dark .surface-light {
+  --vanilla: #0e1c35;
+  --sand: #0b182e;
+  --paper: #15264a;
+  --navy: #f3ead6;
+  --sage: #a9b3c8;
+  --ochre: #f5c542;
+  --gold-soft: #2a3553;
+  --bg: #0e1c35;
+  --surface: #15264a;
+  --ink: #f3ead6;
+  --muted: #a9b3c8;
+  --line: rgb(243 234 214 / 0.12);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 30px 60px -30px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+.dark .surface-light :is(.bg-navy, .bg-midnight, .bg-codebg, .stay-light) {
+  --vanilla: #f6efdf;
+  --sand: #efe5cb;
+  --paper: #fffcf5;
+  --navy: #14213d;
+  --sage: #4e5a72;
+  --ochre: #8c6a00;
+  --gold-soft: #fdf1cf;
+  --line: rgb(20 33 61 / 0.12);
+  color-scheme: light;
+}
+/* navy buttons / panels get a soft edge so they read on the dark page */
+.dark .surface-light .bg-navy {
+  box-shadow: inset 0 0 0 1px rgb(243 234 214 / 0.08);
+}
+/* hard-coded white surfaces (skills) follow the theme, except inside dark panels */
+.dark .surface-light.bg-white,
+.dark .surface-light .bg-white:not(:is(.bg-navy, .bg-midnight, .bg-codebg) *) {
+  background-color: var(--paper);
+}
+.dark .surface-light.bg-white {
+  background-color: #0b182e;
 }

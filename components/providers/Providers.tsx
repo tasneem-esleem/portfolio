@@ -15,10 +15,10 @@ export default function Providers({ children }: { children: ReactNode }) {
     <MotionConfig reducedMotion="user">
       <ThemeProvider
         attribute="class"
-        defaultTheme="dark"
+        defaultTheme="light"
         enableSystem={false}
         disableTransitionOnChange
-        storageKey="te-theme"
+        storageKey="te-mode"
       >
         <LanguageProvider>
           <IntroProvider>

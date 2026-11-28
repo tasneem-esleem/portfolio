@@ -1,114 +1,79 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useTheme } from "next-themes";
-import { useId, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import { useLanguage } from "@/components/providers/LanguageProvider";
+import { flagSwitch, useLanguage } from "@/components/providers/LanguageProvider";
 
-/** True only after hydration (theme is unknown on the server). */
-const useHydrated = () =>
-  useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-
-type DocWithVT = Document & {
-  startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-};
+type DocWithVT = Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+const noop = () => () => {};
+/** False on the server and during hydration, true after (the theme is only known on the client). */
+const useMounted = () => useSyncExternalStore(noop, () => true, () => false);
 
 /**
- * Sun / moon toggle. The icon morphs (the moon's bite slides away and the
- * rays grow back), and the new theme spreads from the button in a circle
- * using the View Transitions API where supported.
+ * Sun / moon switch: the icon turns, and the page crossfades softly into
+ * the other theme (View Transitions); without that API, or with reduced
+ * motion, it simply switches.
  */
 export default function ThemeToggle({ className = "" }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
   const { t } = useLanguage();
-  const hydrated = useHydrated();
-  // unique mask id: the toggle appears in both the nav and the mobile menu
-  const maskId = `moon-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const isDark = hydrated ? resolvedTheme !== "light" : true;
+  const mounted = useMounted();
+  const dark = mounted && resolvedTheme === "dark";
 
-  const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const next = isDark ? "light" : "dark";
-    const doc = document as DocWithVT;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (!doc.startViewTransition || reduce) {
-      setTheme(next);
-      return;
-    }
-
-    // circle origin = centre of the button; radius = distance to the farthest corner
-    const r = e.currentTarget.getBoundingClientRect();
-    const x = r.left + r.width / 2;
-    const y = r.top + r.height / 2;
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const toggle = () => {
+    const next = dark ? "light" : "dark";
     const root = document.documentElement;
-    root.style.setProperty("--vt-x", `${x}px`);
-    root.style.setProperty("--vt-y", `${y}px`);
-    root.style.setProperty("--vt-r", `${radius}px`);
-
-    doc.startViewTransition(() => {
-      // apply the class synchronously so the "new" snapshot has the new theme
+    const apply = () => {
       root.classList.toggle("dark", next === "dark");
-      root.classList.toggle("light", next === "light");
       root.style.colorScheme = next;
       flushSync(() => setTheme(next));
-    });
+      flagSwitch();
+    };
+    const doc = document as DocWithVT;
+    if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      apply();
+      return;
+    }
+    root.dataset.vt = "theme";
+    doc.startViewTransition(apply).finished.finally(() => delete root.dataset.vt);
   };
-
-  const label = isDark ? t.toggles.themeToLight : t.toggles.themeToDark;
-  const spring = { type: "spring", stiffness: 260, damping: 22 } as const;
 
   return (
     <button
       type="button"
       onClick={toggle}
-      aria-label={label}
-      title={label}
-      className={`group relative grid size-10 place-items-center rounded-full text-ink transition-colors hover:bg-ink/8 ${className}`}
+      aria-label={dark ? t.toggles.toLight : t.toggles.toDark}
+      title={dark ? t.toggles.toLight : t.toggles.toDark}
+      className={`relative grid size-10 place-items-center overflow-hidden rounded-full border border-vanilla/15 bg-midnight/40 text-vanilla backdrop-blur transition-colors hover:border-gold/60 hover:text-gold ${className}`}
     >
-      <svg viewBox="0 0 24 24" className="size-[22px]" aria-hidden="true">
-        <mask id={maskId}>
-          <rect width="24" height="24" fill="white" />
-          <motion.circle
-            r="7"
-            fill="black"
-            initial={false}
-            animate={isDark ? { cx: 16.5, cy: 7.5 } : { cx: 26, cy: -2 }}
-            transition={spring}
-          />
-        </mask>
-        <motion.circle
-          cx="12"
-          cy="12"
-          fill="currentColor"
-          mask={`url(#${maskId})`}
-          initial={false}
-          animate={{ r: isDark ? 8.5 : 5 }}
-          transition={spring}
-        />
-        <motion.g
-          stroke="var(--thread-amber)"
-          strokeWidth="1.8"
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.svg
+          key={dark ? "moon" : "sun"}
+          viewBox="0 0 24 24"
+          className="size-[1.15rem]"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
           strokeLinecap="round"
-          style={{ originX: "12px", originY: "12px" }}
-          initial={false}
-          animate={isDark ? { scale: 0, rotate: -90, opacity: 0 } : { scale: 1, rotate: 0, opacity: 1 }}
-          transition={spring}
+          strokeLinejoin="round"
+          aria-hidden="true"
+          initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
+          animate={{ rotate: 0, scale: 1, opacity: 1 }}
+          exit={{ rotate: 90, scale: 0.4, opacity: 0 }}
+          transition={{ duration: 0.3 }}
         >
-          {/* rays drawn as small cross-stitches around the sun */}
-          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
-            const rad = (a * Math.PI) / 180;
-            const cx = 12 + Math.cos(rad) * 9;
-            const cy = 12 + Math.sin(rad) * 9;
-            return <line key={a} x1={cx - 1} y1={cy - 1} x2={cx + 1} y2={cy + 1} />;
-          })}
-        </motion.g>
-      </svg>
+          {dark ? (
+            <path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" fill="currentColor" stroke="none" />
+          ) : (
+            <>
+              <circle cx="12" cy="12" r="4" fill="var(--gold)" stroke="var(--gold)" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </>
+          )}
+        </motion.svg>
+      </AnimatePresence>
     </button>
   );
 }

@@ -4,7 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 
 /**
  * Shares whether the page-load preloader has finished, so the hero intro
- * plays when the page is actually visible instead of behind the loader.
+ * plays when the page is actually visible instead of behind the curtain.
  */
 const IntroContext = createContext<{ ready: boolean; setReady: (v: boolean) => void }>({
   ready: true,
