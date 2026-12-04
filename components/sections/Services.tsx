@@ -34,6 +34,8 @@ export default function Services() {
   const [paused, setPaused] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
+  const [near, setNear] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // only run the tour while the section is on screen
@@ -44,6 +46,16 @@ export default function Services() {
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  // the screen's animations only run while it's (nearly) on screen; off screen it shows a still frame
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "200px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const still = !!reduce || !near;
 
   useEffect(() => {
     if (paused || reduce || !visible) return;
@@ -63,7 +75,7 @@ export default function Services() {
   };
 
   return (
-    <section id="services" ref={sectionRef} aria-labelledby="services-title" className="surface-light section-y overflow-x-clip bg-sand text-navy">
+    <section id="services" ref={sectionRef} aria-labelledby="services-title" className="cv-auto surface-light section-y overflow-x-clip bg-sand text-navy">
       <div className="container-x">
         <div className="grid items-end gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
@@ -153,9 +165,9 @@ export default function Services() {
                         <div className="px-4 pb-5 sm:px-5">
                           <p className="text-[0.95rem] leading-relaxed text-navy/80">{item.body}</p>
                           <p className="eyebrow mt-4 text-[0.7rem] text-ochre">{s.deliverablesLabel}</p>
-                          <ul className="mt-2.5 flex flex-wrap gap-2">
+                          <div className="mt-2.5 flex flex-wrap gap-2">
                             {item.deliverables.map((d, k) => (
-                              <motion.li
+                              <motion.span
                                 key={d}
                                 initial={{ opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -166,9 +178,9 @@ export default function Services() {
                                   <path d="M5 12l5 5L20 7" strokeLinecap="round" strokeLinejoin="round" />
                                 </svg>
                                 {d}
-                              </motion.li>
+                              </motion.span>
                             ))}
-                          </ul>
+                          </div>
                         </div>
                       </motion.div>
                     )}
@@ -200,6 +212,7 @@ export default function Services() {
           >
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -inset-y-10 bg-[radial-gradient(closest-side,rgb(245_197_66/0.3),transparent)] lg:-inset-10" />
             <div
+              ref={panelRef}
               id="svc-panel"
               role="tabpanel"
               aria-labelledby={`svc-tab-${active}`}
@@ -266,10 +279,10 @@ export default function Services() {
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.4, ease }}
                   >
-                    {active === 0 && <DevScene still={!!reduce} />}
-                    {active === 1 && <DesignScene still={!!reduce} />}
-                    {active === 2 && <LandingScene still={!!reduce} />}
-                    {active === 3 && <RedesignScene still={!!reduce} />}
+                    {active === 0 && <DevScene key={String(still)} still={still} />}
+                    {active === 1 && <DesignScene key={String(still)} still={still} />}
+                    {active === 2 && <LandingScene key={String(still)} still={still} />}
+                    {active === 3 && <RedesignScene key={String(still)} still={still} />}
                   </motion.div>
                 </AnimatePresence>
               </div>

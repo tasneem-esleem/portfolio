@@ -32,7 +32,7 @@ export default function Skills() {
   const reduce = useReducedMotion();
   const fine = useFinePointer();
   const sectionRef = useRef<HTMLElement>(null);
-  const inView = useInView(sectionRef, { once: true, margin: "0px 0px -20% 0px" });
+  const onScreen = useInView(sectionRef, { margin: "100px 0px" });
   const [filter, setFilter] = useState<Filter>("all");
   const items = s.items.filter((it) => filter === "all" || it.category === filter);
 
@@ -59,7 +59,7 @@ export default function Skills() {
   }, [filter, x]);
 
   useAnimationFrame((_, delta) => {
-    if (drag.current) return;
+    if (drag.current || !onScreen) return; // nothing to move while it's off screen
     const dt = Math.min(delta, 64) / 1000;
     let v = x.get();
     if (Math.abs(momentum.current) > 1) {
@@ -115,7 +115,7 @@ export default function Skills() {
   const filters: Filter[] = ["all", "frontend", "design", "tools"];
 
   return (
-    <section id="skills" ref={sectionRef} aria-labelledby="skills-title" className="surface-light section-y overflow-hidden bg-white text-navy">
+    <section id="skills" ref={sectionRef} aria-labelledby="skills-title" className="cv-auto surface-light section-y overflow-hidden bg-white text-navy">
       <div className="container-x grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <motion.p initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="eyebrow text-ochre">
@@ -210,8 +210,8 @@ export default function Skills() {
                 >
                   {Array.from({ length: copies }, (_, copy) => (
                     <ul key={copy} dir={dir} className="flex" style={{ gap: GAP }} aria-hidden={copy > 0 || undefined}>
-                      {items.map((item, i) => (
-                        <SkillCard key={`${copy}-${item.name}`} {...item} usedFor={s.usedFor} show={inView} delay={(i % 6) * 0.08} canHover={fine} blockFlip={dragging} />
+                      {items.map((item) => (
+                        <SkillCard key={`${copy}-${item.name}`} {...item} usedFor={s.usedFor} canHover={fine} blockFlip={dragging} />
                       ))}
                     </ul>
                   ))}
@@ -236,39 +236,22 @@ function SkillCard({
   icon,
   name,
   area,
-  level,
   use,
   usedFor,
-  show,
-  delay,
   canHover,
   blockFlip,
 }: {
   icon: ToolKey;
   name: string;
   area: string;
-  level: number;
   use: string;
   usedFor: string;
-  show: boolean;
-  delay: number;
   canHover: boolean;
   blockFlip: boolean;
 }) {
   const reduce = useReducedMotion();
   const color = brandColor(icon);
-  const [n, setN] = useState(0);
   const [flipped, setFlipped] = useState(false);
-
-  useEffect(() => {
-    if (!show) return;
-    if (reduce) {
-      const id = requestAnimationFrame(() => setN(level));
-      return () => cancelAnimationFrame(id);
-    }
-    const c = animate(0, level, { duration: 1.4, delay: delay + 0.3, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => setN(Math.round(v)) });
-    return () => c.stop();
-  }, [show, level, delay, reduce]);
 
   const face = "absolute inset-0 rounded-[1.25rem] [backface-visibility:hidden]";
 
@@ -277,7 +260,6 @@ function SkillCard({
       <motion.button
         type="button"
         aria-pressed={flipped}
-        aria-label={`${name}, ${area}. ${usedFor}: ${use}`}
         className="relative size-full text-start [transform-style:preserve-3d] focus-visible:outline-none"
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 140, damping: 18 }}
@@ -287,7 +269,7 @@ function SkillCard({
         onFocus={() => setFlipped(true)}
         onBlur={() => setFlipped(false)}
       >
-        {/* front: logo, name, level */}
+        {/* front: logo, name, area, and a cue that the back says where it was used */}
         <span className={`${face} flex flex-col border border-navy/8 bg-white p-5 shadow-[0_2px_4px_rgb(10_26_49/0.04),0_18px_36px_-24px_rgb(10_26_49/0.3)]`}>
           <span className="grid size-12 place-items-center rounded-xl" style={{ background: color ? `${color}1f` : "var(--gold-soft)" }}>
             <ToolIcon name={icon} className="size-6" color={color ?? "var(--navy)"} />
@@ -296,16 +278,13 @@ function SkillCard({
           <span className="mt-0.5 block text-xs text-sage" dir="auto">
             {area}
           </span>
-          <span className="mt-auto flex items-center gap-3">
-            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-gold-soft">
-              <motion.span
-                className="block h-full origin-left rounded-full bg-gold"
-                initial={{ scaleX: 0 }}
-                animate={show ? { scaleX: level / 100 } : undefined}
-                transition={{ duration: 1.4, delay: delay + 0.3, ease: [0.16, 1, 0.3, 1] }}
-              />
+          <span className="mt-auto flex items-center justify-between gap-2 border-t border-navy/8 pt-3 text-[0.7rem] font-semibold text-navy/60">
+            {usedFor}
+            <span className="grid size-6 place-items-center rounded-full bg-gold-soft text-ochre">
+              <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3M18 3v4h-4M6 21v-4h4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </span>
-            <span className="w-9 text-end text-xs font-bold tabular-nums">{n}%</span>
           </span>
         </span>
 

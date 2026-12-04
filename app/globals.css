@@ -162,6 +162,17 @@
   padding-block: clamp(3.5rem, 7vw, 6rem);
 }
 
+/* Below-the-fold sections: the browser skips styling, layout and paint until they near the
+   viewport (much less work on load). The remembered size keeps the scroll height stable.
+   `.cv-off` on <html> renders everything (set before measuring for an in-page jump). */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
+}
+.cv-off .cv-auto {
+  content-visibility: visible;
+}
+
 /* The small tracked labels above titles in the mockup ("ABOUT ME"). */
 @utility eyebrow {
   font-size: 0.8125rem;

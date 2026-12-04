@@ -323,10 +323,8 @@ function CodeCard({ ready }: { ready: boolean }) {
           <span className="relative size-2 rounded-full bg-mint" />
         </span>
       </div>
-      <pre
-        className="min-h-[11.4rem] overflow-hidden px-4 py-3 font-mono text-[0.68rem] leading-[1.65]"
-        aria-label={`const developer = { name: "${h.codeName}", skills: [${h.codeSkills.join(", ")}], mission: "${h.codeMission}" }`}
-      >
+      <span className="sr-only">{`const developer = { name: "${h.codeName}", skills: [${h.codeSkills.join(", ")}], mission: "${h.codeMission}" }`}</span>
+      <pre aria-hidden="true" className="min-h-[11.4rem] overflow-hidden px-4 py-3 font-mono text-[0.68rem] leading-[1.65]">
         {lines.map((line, i) => (
           <div key={i} className="whitespace-pre">
             {line.map((tk, j) => (

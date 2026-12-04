@@ -46,7 +46,7 @@ export default function Projects() {
     <section
       id="projects"
       aria-labelledby="projects-title"
-      className="surface-light section-y relative overflow-hidden bg-vanilla text-navy"
+      className="cv-auto surface-light section-y relative overflow-hidden bg-vanilla text-navy"
     >
       <div
         aria-hidden="true"

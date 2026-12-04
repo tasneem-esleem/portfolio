@@ -115,7 +115,8 @@ export default function Intro() {
             </span>
 
             {/* 3. the role types itself, slowly */}
-            <p className="mt-4 flex h-9 items-center justify-center text-lg font-semibold text-gold sm:text-xl" aria-label={role}>
+            <p className="mt-4 flex h-9 items-center justify-center text-lg font-semibold text-gold sm:text-xl">
+              <span className="sr-only">{role}</span>
               <span aria-hidden="true">{role.slice(0, typed)}</span>
               <motion.span
                 aria-hidden="true"

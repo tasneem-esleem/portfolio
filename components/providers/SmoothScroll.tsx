@@ -70,6 +70,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       typeof target === "string" ? document.getElementById(target.replace(/^#/, "")) : null;
     const lenis = lenisRef.current;
     const offset = el && el.id !== "top" ? -NAV_OFFSET + 1 : 0;
+    // lay out every section for real first, so the target's position is exact (see .cv-auto)
+    document.documentElement.classList.add("cv-off");
 
     if (lenis) {
       // Lenis already honours the sections' CSS `scroll-margin-top`, so no extra offset here.

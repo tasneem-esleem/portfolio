@@ -121,8 +121,8 @@ export interface SiteContent {
       status: string;
       hint: string;
     };
-    /** Counted-up numbers (keep them true). */
-    stats: { value: number; label: string }[];
+    /** Counted-up numbers (keep them true). `suffix` follows the number, e.g. "+" or "%". */
+    stats: { value: number; suffix: string; label: string }[];
     values: { icon: "pixel" | "user" | "clock" | "chat"; title: string; body: string }[];
     journeyTitle: string;
     journey: { title: string; body: string }[];
@@ -172,11 +172,8 @@ export interface SiteContent {
     flipHint: string;
     flipHintTouch: string;
     usedFor: string;
-    /**
-     * `level` is a 0–100 self-rating shown as a bar (edit to taste);
-     * `use` is where the tool was really used (shown on the back of the card).
-     */
-    items: { icon: ToolKey; name: string; area: string; level: number; category: "frontend" | "design" | "tools"; use: string }[];
+    /** `use` is where the tool was really used (shown on the back of the card). */
+    items: { icon: ToolKey; name: string; area: string; category: "frontend" | "design" | "tools"; use: string }[];
   };
   projects: Project[];
   work: {

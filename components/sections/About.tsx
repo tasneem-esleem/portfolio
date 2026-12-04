@@ -45,7 +45,7 @@ export default function About() {
   const a = t.about;
 
   return (
-    <section id="about" aria-labelledby="about-title" className="surface-light section-y overflow-hidden bg-vanilla text-navy">
+    <section id="about" aria-labelledby="about-title" className="cv-auto surface-light section-y overflow-hidden bg-vanilla text-navy">
       <div className="container-x">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-10">
           {/* ---------- story ---------- */}
@@ -112,11 +112,15 @@ function LitStatement({ text, className }: { text: string; className?: string })
   if (reduce) return <p className={className}>{text}</p>;
   return (
     <p ref={ref} className={className}>
-      {words.map((w, i) => (
-        <LitWord key={`${w}-${i}`} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>
-          {w}
-        </LitWord>
-      ))}
+      {/* screen readers (and contrast checks) get the plain sentence; the fading words are decoration */}
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {words.map((w, i) => (
+          <LitWord key={`${w}-${i}`} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>
+            {w}
+          </LitWord>
+        ))}
+      </span>
     </p>
   );
 }
@@ -125,7 +129,7 @@ function LitWord({ children, progress, range }: { children: string; progress: Mo
   const opacity = useTransform(progress, range, [0.18, 1]);
   return (
     <>
-      <motion.span style={{ opacity }}>{children}</motion.span>{" "}
+      <motion.span style={{ opacity }} data-w={children} className="before:content-[attr(data-w)]" />{" "}
     </>
   );
 }
@@ -144,7 +148,7 @@ function Stats() {
           <dt className="sr-only">{s.label}</dt>
           <dd className="font-[family-name:var(--font-jakarta)] text-[clamp(1.6rem,2.4vw,2.1rem)] font-extrabold leading-none tracking-[-0.04em]" dir="ltr">
             <CountUp to={s.value} run={inView} delay={i * 0.15} />
-            <span className="text-gold">+</span>
+            <span className="text-gold">{s.suffix}</span>
           </dd>
           <dd aria-hidden="true" className="mt-1.5 text-xs text-sage">
             {s.label}

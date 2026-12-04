@@ -26,7 +26,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer id="contact" tabIndex={-1} aria-labelledby="contact-title" className="bg-midnight text-vanilla">
+    <footer id="contact" tabIndex={-1} aria-labelledby="contact-title" className="cv-auto bg-midnight text-vanilla">
       <WorkMarquee text={t.marquee} />
 
       <div className="container-x grid gap-12 py-[clamp(3rem,6vw,4.5rem)] lg:grid-cols-12 lg:gap-8">
