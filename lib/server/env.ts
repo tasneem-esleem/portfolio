@@ -47,10 +47,29 @@ export function parseEnv(source: Record<string, string | undefined>): ServerEnv 
   }
   const parsed = schema.safeParse(cleaned);
   if (!parsed.success) {
-    const problems = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n");
+    const problems = parsed.error.issues
+      .map((i) => {
+        const key = String(i.path[0] ?? "");
+        const hint = valueHint(cleaned[key]);
+        return `  - ${i.path.join(".")}: ${i.message}${hint ? ` (${hint})` : ""}`;
+      })
+      .join("\n");
     throw new Error(`Invalid server environment variables:\n${problems}`);
   }
   return parsed.data;
+}
+
+/**
+ * Spots the usual copy-paste mistakes in a rejected value, without printing the value itself
+ * (these are often secrets and end up in logs).
+ */
+function valueHint(value: string | undefined): string | null {
+  if (value === undefined) return null;
+  if (/^["'`][^]*["'`]$/.test(value)) return "the value is wrapped in quotes: remove them";
+  if (/^<[^]*>$/.test(value)) return "the value is wrapped in < >: remove them";
+  if (/^[A-Z][A-Z0-9_]*=/.test(value)) return "the value starts with a variable name and '=': keep only what comes after '='";
+  if (/\s/.test(value)) return "the value contains spaces or line breaks";
+  return null;
 }
 
 let cached: ServerEnv | undefined;
