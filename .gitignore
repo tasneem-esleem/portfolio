@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -42,3 +43,12 @@ next-env.d.ts
 
 # local brief used to generate this project (not part of the site)
 prompt.txt.txt
+
+# generated Prisma client
+/lib/generated
+
+# vitest reports
+/.vitest
+
+# written by `next dev` for AI coding tools; not part of the site
+/AGENTS.md

@@ -224,6 +224,30 @@ export interface SiteContent {
     sendEmail: string;
     localTime: string;
     socials: { label: string; short: string; href: string }[];
+    /** The contact form (opens in a dialog from the call-to-action button). */
+    form: {
+      title: string;
+      intro: string;
+      name: string;
+      email: string;
+      message: string;
+      send: string;
+      sending: string;
+      close: string;
+      privacy: string;
+      orEmail: string;
+      successTitle: string;
+      successBody: string;
+      sendAnother: string;
+      errors: {
+        name: string;
+        email: string;
+        message: string;
+        rate_limited: string;
+        captcha: string;
+        server: string;
+      };
+    };
   };
   footer: { rights: string; made: string; backToTop: string; thanks: string };
 }

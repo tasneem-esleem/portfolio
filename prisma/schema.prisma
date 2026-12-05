@@ -1,0 +1,77 @@
+// Database schema for the portfolio back end.
+// The connection URL lives in prisma.config.ts (Prisma 7), not here.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+enum Locale {
+  en
+  ar
+}
+
+/// A message sent through the contact form.
+model ContactMessage {
+  id         String        @id @default(uuid(7)) @db.Uuid
+  name       String        @db.VarChar(100)
+  email      String        @db.VarChar(254)
+  body       String        @db.Text
+  locale     Locale
+  status     MessageStatus @default(NEW)
+  /// HMAC of the sender's IP (never the raw IP): enough to spot abuse, not to identify anyone.
+  ipHash     String?       @map("ip_hash") @db.Char(64)
+  userAgent  String?       @map("user_agent") @db.VarChar(300)
+  /// When the email notification went out; null means it failed (the message is still safe here).
+  notifiedAt DateTime?     @map("notified_at") @db.Timestamptz(3)
+  readAt     DateTime?     @map("read_at") @db.Timestamptz(3)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt(sort: Desc)])
+  @@map("contact_messages")
+}
+
+/// One-time sign-in links for the admin. Only a SHA-256 hash of the token is stored.
+model LoginToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("login_tokens")
+}
+
+/// Admin sessions. The cookie holds a random token; only its SHA-256 hash is stored,
+/// so a leaked database cannot be used to sign in.
+model Session {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  tokenHash String   @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  userAgent String?  @map("user_agent") @db.VarChar(300)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Fixed-window rate limit counters, keyed by "<scope>:<subject>".
+model RateLimit {
+  key         String   @id @db.VarChar(200)
+  windowStart DateTime @map("window_start") @db.Timestamptz(3)
+  count       Int
+
+  @@index([windowStart])
+  @@map("rate_limits")
+}

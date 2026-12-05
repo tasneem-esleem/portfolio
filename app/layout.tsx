@@ -1,11 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, JetBrains_Mono, Plus_Jakarta_Sans, Readex_Pro } from "next/font/google";
-import Footer from "@/components/layout/Footer";
-import Navbar from "@/components/layout/Navbar";
-import SiteChrome from "@/components/layout/SiteChrome";
-import Providers from "@/components/providers/Providers";
 import en from "@/data/en";
 import { LOCALE_STORAGE_KEY } from "@/data";
+import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 /* ------------------------------------------------------------------ */
@@ -22,11 +19,7 @@ const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: 
 /* SEO                                                                 */
 /* Set NEXT_PUBLIC_SITE_URL in Vercel once you have a custom domain.   */
 /* ------------------------------------------------------------------ */
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000");
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -71,8 +64,9 @@ export const viewport: Viewport = {
 /**
  * Runs before first paint: restores the saved language so <html lang/dir>
  * are right immediately (next-themes injects the equivalent for the theme).
+ * The admin is English-only, so it's skipped there.
  */
-const localeScript = `(function(){try{var l=localStorage.getItem('${LOCALE_STORAGE_KEY}');if(l==='ar'||l==='en'){var h=document.documentElement;h.lang=l;h.dir=l==='ar'?'rtl':'ltr';}}catch(e){}})();`;
+const localeScript = `(function(){try{if(location.pathname.indexOf('/admin')===0)return;var l=localStorage.getItem('${LOCALE_STORAGE_KEY}');if(l==='ar'||l==='en'){var h=document.documentElement;h.lang=l;h.dir=l==='ar'?'rtl':'ltr';}}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -89,16 +83,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <style>{`[data-intro]{display:none!important}`}</style>
         </noscript>
       </head>
-      <body>
-        <Providers>
-          <SiteChrome />
-          <Navbar />
-          <main id="main" tabIndex={-1} className="outline-none">
-            {children}
-          </main>
-          <Footer />
-        </Providers>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

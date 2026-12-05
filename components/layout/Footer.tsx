@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { useContact } from "@/components/contact/ContactDialog";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScroll";
 import LocalTime from "@/components/ui/LocalTime";
@@ -22,6 +23,7 @@ const ease = [0.16, 1, 0.3, 1] as const;
 export default function Footer() {
   const { t } = useLanguage();
   const { scrollTo } = useSmoothScroll();
+  const { openContact } = useContact();
   const c = t.contact;
   const year = new Date().getFullYear();
 
@@ -37,12 +39,12 @@ export default function Footer() {
           <p className="mt-5 max-w-[40ch] text-vanilla/70">{c.body}</p>
           <div className="mt-8 flex flex-wrap items-center gap-5">
             <Magnetic>
-              <a href={`mailto:${c.email}`} className="group inline-flex h-12 items-center gap-2 rounded-xl bg-gold px-6 font-bold text-midnight">
+              <button type="button" onClick={openContact} aria-haspopup="dialog" className="group inline-flex h-12 items-center gap-2 rounded-xl bg-gold px-6 font-bold text-midnight">
                 <RollText>{c.cta}</RollText>
                 <svg viewBox="0 0 24 24" className="size-4 transition-transform group-hover:rotate-45 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
                   <path d="M7 17L17 7M8 7h9v9" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-              </a>
+              </button>
             </Magnetic>
             <span className="flex items-center gap-2 text-sm text-vanilla/70">
               <span className="relative flex size-2">
