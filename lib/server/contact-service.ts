@@ -9,7 +9,7 @@ import type { CaptchaVerifier } from "./turnstile";
 export interface ContactRequest {
   /** Raw form values (untrusted). */
   fields: Record<string, unknown>;
-  /** The hidden "website" field: people never see it, bots fill it in. */
+  /** The hidden "hp_check" field: people never see it, bots fill it in. */
   honeypot: string;
   captchaToken: string;
   /** Already hashed by the caller; may be missing locally. */

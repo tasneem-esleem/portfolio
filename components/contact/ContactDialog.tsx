@@ -213,12 +213,9 @@ function ContactDialog({ open, onClose }: { open: boolean; onClose: () => void }
             <form action={formAction} onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
               <input type="hidden" name="locale" value={locale} />
               {/* honeypot: hidden from people and screen readers, irresistible to bots */}
-              <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-                <label>
-                  Website
-                  <input type="text" name="website" tabIndex={-1} autoComplete="off" />
-                </label>
-              </div>
+             <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+  <input type="checkbox" name="hp_check" tabIndex={-1} autoComplete="off" />
+</div>
 
               {field(
                 "name",

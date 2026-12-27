@@ -20,7 +20,7 @@ export async function sendContactMessage(_prev: ContactResult | null, formData: 
     return await submitContact(
       {
         fields: { name: str("name"), email: str("email"), message: str("message"), locale: str("locale") },
-        honeypot: str("website"),
+        honeypot: str("hp_check"),
         captchaToken: str("cf-turnstile-response"),
         ip: info.ip,
         ipHash: info.ipHash,
