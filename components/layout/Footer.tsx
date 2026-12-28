@@ -31,9 +31,9 @@ export default function Footer() {
     <footer id="contact" tabIndex={-1} aria-labelledby="contact-title" className="cv-auto bg-midnight text-vanilla">
       <WorkMarquee text={t.marquee} />
 
-      <div className="container-x grid gap-12 py-[clamp(3rem,6vw,4.5rem)] lg:grid-cols-12 lg:gap-8">
+      <div className="container-x grid grid-cols-1 gap-12 py-[clamp(3rem,6vw,4.5rem)] lg:grid-cols-12 lg:gap-8">
         {/* call to action */}
-        <div className="lg:col-span-4">
+        <div className="min-w-0 lg:col-span-4">
           <p className="eyebrow text-gold">{c.eyebrow}</p>
           <SplitReveal as="h2" id="contact-title" text={c.title} className="mt-4 text-[clamp(1.75rem,2.6vw,2.25rem)] leading-[1.05] tracking-[-0.045em]" />
           <p className="mt-5 max-w-[40ch] text-vanilla/70">{c.body}</p>
@@ -217,7 +217,7 @@ function EmailCopy() {
         <a href={`mailto:${c.email}`} className="min-w-0 flex-1 truncate text-sm font-bold sm:text-[0.95rem]" dir="ltr">
           {c.email}
         </a>
-        <button type="button" onClick={copy} className="relative h-10 min-w-[4.5rem] overflow-hidden rounded-xl bg-gold px-4 text-sm font-bold text-midnight">
+        <button type="button" onClick={copy} className="relative h-10 min-w-[4.5rem] overflow-hidden rounded-xl bg-gold px-4 text-sm font-bold text-midnight shrink-0">
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={state} className="block" initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0 }} transition={{ duration: 0.2 }}>
               {state === "ok" ? c.copied : c.copy}

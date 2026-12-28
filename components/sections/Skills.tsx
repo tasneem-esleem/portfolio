@@ -156,7 +156,7 @@ export default function Skills() {
 
         <div className="min-w-0 lg:col-span-8">
           {/* filters */}
-          <div role="group" aria-label={s.eyebrow} className="flex flex-wrap gap-2">
+          <div role="group" aria-label={s.eyebrow} className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {filters.map((f) => {
               const on = f === filter;
               const count = f === "all" ? s.items.length : s.items.filter((it) => it.category === f).length;
@@ -166,7 +166,7 @@ export default function Skills() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setFilter(f)}
-                  className={`relative inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${on ? "text-midnight" : "border border-navy/12 text-navy/70 hover:border-navy/30 hover:text-navy"}`}
+                  className={`relative inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[0.8rem] font-semibold transition-colors sm:gap-2 sm:px-4 sm:text-sm ${on ? "text-midnight" : "border border-navy/12 text-navy/70 hover:border-navy/30 hover:text-navy"}`}
                 >
                   {on && <motion.span layoutId="skills-filter" className="absolute inset-0 rounded-full bg-gold" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
                   <span className="relative">{s.filters[f]}</span>

@@ -44,7 +44,7 @@ export default function Hero() {
       aria-labelledby="hero-title"
       className="relative overflow-hidden bg-midnight pt-[calc(var(--nav-h)+2.5rem)] text-vanilla lg:flex lg:min-h-[100svh] lg:items-center lg:pt-[var(--nav-h)]"
     >
-      <div className="container-x relative grid items-center gap-10 lg:grid-cols-12 lg:gap-6">
+      <div className="container-x relative grid items-center gap-10 pb-20 lg:grid-cols-12 lg:gap-6 lg:pb-0">
         {/* ---------------- text ---------------- */}
         <motion.div style={{ y: textY }} className="pb-4 lg:col-span-6 lg:pb-16">
           <motion.p {...fade(0)} className="eyebrow inline-flex items-center gap-2.5 rounded-lg border border-vanilla/10 bg-navy-soft/60 px-3.5 py-2 text-gold">
@@ -168,7 +168,7 @@ function Stage({ ready }: { ready: boolean }) {
       <DotGrid className="absolute right-[2%] top-[4%]" ready={ready} />
 
       {/* the portrait, clipped to its circle */}
-      <motion.div style={{ x: farX, y: farY }} className="absolute left-1/2 top-1/2 size-[min(76%,400px)] -translate-x-1/2 -translate-y-1/2">
+      <motion.div style={{ x: farX, y: farY }} className="absolute left-1/2 top-1/2 aspect-square w-[min(76%,400px)] -translate-x-1/2 -translate-y-1/2">
         {/* orbit: a dotted ring draws itself around the circle, a small light travels on it */}
         <svg viewBox="0 0 100 100" className="absolute -inset-[10%] size-[120%] overflow-visible" aria-hidden="true">
           <motion.circle
@@ -209,14 +209,22 @@ function Stage({ ready }: { ready: boolean }) {
             transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1], delay: 0.3 }}
           >
             {/* the cut-out rises up inside the circle */}
-            <motion.div
-              className="absolute inset-x-[5%] bottom-0 top-[8%]"
-              initial={{ y: "28%", scale: 1.1 }}
-              animate={ready ? { y: "0%", scale: 1 } : undefined}
-              transition={{ duration: 1.6, ease, delay: 0.75 }}
-            >
-              <Image src={h.cutout} alt={h.portraitAlt} fill priority sizes="(min-width: 1024px) 380px, 70vw" className="object-contain object-bottom" />
-            </motion.div>
+            {/* the photo fills the whole circle */}
+<motion.div
+  className="absolute inset-0"
+  initial={{ y: "28%", scale: 1.1 }}
+  animate={ready ? { y: "0%", scale: 1 } : undefined}
+  transition={{ duration: 1.6, ease, delay: 0.75 }}
+>
+  <Image
+    src={h.cutout}
+    alt={h.portraitAlt}
+    fill
+    priority
+    sizes="(min-width: 1024px) 400px, 76vw"
+    className="object-cover object-[50%_20%]"
+  />
+</motion.div>
             {/* depth: a soft shade along the bottom rim */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_-34px_44px_-24px_rgb(10_26_49/0.45)]" />
           </motion.div>
@@ -239,9 +247,11 @@ function Stage({ ready }: { ready: boolean }) {
       </motion.div>
 
       {/* live code card */}
-      <motion.div style={{ x: nearX, y: nearY }} className="absolute bottom-[2%] right-[-2%] z-10 w-[min(54%,232px)] sm:right-[-6%]">
-        <CodeCard ready={ready} />
-      </motion.div>
+<motion.div style={{ x: nearX, y: nearY }} className="absolute bottom-[2%] right-[-2%] z-10 w-[min(54%,232px)] sm:right-[-6%]">
+  <div className="origin-bottom-right scale-75 lg:scale-100">
+    <CodeCard ready={ready} />
+  </div>
+</motion.div>
 
       {/* handwritten note + arrow pointing at the portrait */}
       <motion.div aria-hidden="true" className="absolute bottom-[8%] left-[-2%] z-20 text-vanilla sm:left-[-6%]" initial={{ opacity: 0 }} animate={ready ? { opacity: 1 } : undefined} transition={{ delay: 2.2 }}>
