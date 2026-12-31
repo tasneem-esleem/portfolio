@@ -25,6 +25,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: en.meta.title,
   description: en.meta.description,
+  alternates: { canonical: "/" },
   applicationName: "Tasneem Esleem",
   authors: [{ name: "Tasneem Esleem", url: "https://github.com/tasneem-esleem" }],
   keywords: [
